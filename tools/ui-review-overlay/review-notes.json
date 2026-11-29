@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "notes": [
     {
       "number": 1,
@@ -18,69 +18,6 @@
       "anchorText": "Goodworks walks beside you",
       "title": "Replace intro paragraph",
       "body": "From first idea to lasting community work, Goodworks helps you make a plan, prepare the right paperwork, and find support."
-    },
-    {
-      "number": 3,
-      "id": "home-sample-state",
-      "path": "/",
-      "selector": "main > section:nth-of-type(1) .mt-16 .font-display",
-      "anchorText": "Texas and Oklahoma",
-      "title": "Replace the example",
-      "body": "Example: A community pantry in Pennsylvania can compare formation options in PA, DE, MD, NJ, NY, and OH."
-    },
-    {
-      "number": 4,
-      "id": "home-capabilities",
-      "path": "/",
-      "selector": "main > section:nth-of-type(2) h2",
-      "anchorText": "Everything a nonprofit needs, in one gentle place",
-      "title": "Replace section heading",
-      "body": "Everything you need to get good work moving"
-    },
-    {
-      "number": 5,
-      "id": "tour-state-choice",
-      "path": "/tour",
-      "selector": "h2",
-      "anchorText": "Where will you serve?",
-      "title": "Replace heading and helper text",
-      "body": "Where will your work happen?\nChoose the communities where you plan to serve. You’ll compare where to form the organization in a later step."
-    },
-    {
-      "number": 6,
-      "id": "tour-budget",
-      "path": "/tour",
-      "selector": "p",
-      "anchorText": "Expected yearly budget",
-      "title": "Replace budget prompt",
-      "body": "How much do you expect to spend in your first year? This estimate helps shape your budget and funding plan. It does not determine which IRS application you should file."
-    },
-    {
-      "number": 7,
-      "id": "tour-formation-preview",
-      "path": "/tour",
-      "selector": "h2",
-      "anchorText": "Your formation plan for",
-      "title": "Replace preview heading and caption",
-      "body": "Your formation documents\nReview each completed document in this package. The federal EIN and tax-exemption applications come next."
-    },
-    {
-      "number": 8,
-      "id": "tour-calendar",
-      "path": "/tour",
-      "selector": "h2",
-      "anchorText": "Running smoothly, all year",
-      "title": "Replace calendar heading and caption",
-      "body": "Plan for the year ahead\nSee the recurring filings and tasks that apply to your organization, with links to official instructions."
-    },
-    {
-      "number": 9,
-      "id": "tour-funding",
-      "path": "/tour",
-      "selector": "h2",
-      "anchorText": "Funding that fits your mission",
-      "title": "Replace funding sample text",
-      "body": "Sample opportunity · Demo data\nExamples in this walkthrough are illustrative. In the live search, each opportunity includes its source, eligibility, deadline, and application link."
     }
   ]
 }

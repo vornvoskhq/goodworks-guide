@@ -28,7 +28,7 @@ export function SiteHeader() {
             to="/tour"
             className="rounded-full bg-primary px-4 py-2 text-primary-foreground shadow-soft hover:bg-primary/90"
           >
-            Try it free
+            Take the tour
           </Link>
         </nav>
       </div>

@@ -14,14 +14,14 @@ export type Plan = {
 export const PLANS: Plan[] = [
   {
     id: "free",
-    name: "Seed",
+    name: "Plan",
     price: 0,
-    blurb: "See how it works before you commit.",
+    blurb: "Shape your idea into a plan for community work.",
     features: [
-      "Guided tour of the first steps",
-      "Sample name and mission suggestions",
+      "Plan your purpose and reach",
+      "Name and mission suggestions",
       "Preview of your formation checklist",
-      "A peek at funding matches",
+      "Explore opportunities for support",
     ],
   },
   {
@@ -33,7 +33,7 @@ export const PLANS: Plan[] = [
       "Full step-by-step formation guide",
       "State and federal forms filled in for your review",
       "Yearly tax filing help",
-      "Reminders for every deadline",
+      "Guidance for recurring filing requirements",
       "Full funding search with suggestions",
     ],
     highlight: true,
@@ -42,10 +42,10 @@ export const PLANS: Plan[] = [
     id: "flourish",
     name: "Flourish",
     price: 59,
-    blurb: "For growing work across several states.",
+  blurb: "For community work growing across states.",
     features: [
       "Everything in Grow",
-      "Registrations in multiple states",
+      "Guidance for work in more than one state",
       "Board meeting notes and annual reports",
       "Grant application drafts",
       "Up to 5 team members",

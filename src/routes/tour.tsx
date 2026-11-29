@@ -3,14 +3,14 @@ import { useEffect, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Check, Lock, Sparkles, Waypoints } from "lucide-react";
 import { Clouds } from "@/components/site/SiteChrome";
 import { cn } from "@/lib/utils";
-import { BUDGETS, FUNDERS, HELPERS, PURPOSES, STATES, missionFor, nameIdeas, taxFormFor, type PurposeId } from "@/lib/tour-data";
+import { BUDGETS, HELPERS, PURPOSES, STATES, fundingExamplesForPurpose, missionFor, nameIdeas, type PurposeId } from "@/lib/tour-data";
 
 export const Route = createFileRoute("/tour")({
   head: () => ({
     meta: [
-      { title: "Free guided tour — Goodworks" },
-      { name: "description", content: "Walk through how Goodworks helps you form, manage and fund a nonprofit, with sample suggestions at every step." },
-      { property: "og:title", content: "Free guided tour — Goodworks" },
+      { title: "Guided tour — Goodworks" },
+      { name: "description", content: "Walk through how Goodworks helps turn an idea into a plan, paperwork, and support for your community." },
+      { property: "og:title", content: "Guided tour — Goodworks" },
       { property: "og:description", content: "See how Goodworks turns a few simple answers into forms, plans and funding matches." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -19,7 +19,18 @@ export const Route = createFileRoute("/tour")({
   component: Tour,
 });
 
-const STEP_TITLES = ["Your purpose", "Where you'll serve", "Your team", "Name & mission", "Getting formed", "Year-round care", "Funding", "Your next step"];
+const STEP_TITLES = ["Your purpose", "Your team", "Name & mission", "Getting formed", "Year-round care", "Funding", "Your next step"];
+const TOUR_PROGRESS_KEY = "goodworks-tour-progress";
+
+type TourProgress = {
+  step: number;
+  dir: "right" | "left";
+  purpose: PurposeId | null;
+  formationState: string;
+  helpers: string;
+  budget: string;
+  name: string | null;
+};
 
 function useTyping(text: string, active: boolean) {
   const [n, setN] = useState(0);
@@ -62,7 +73,7 @@ function Locked({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-2 rounded-xl border border-dashed border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
       <Lock className="size-4 shrink-0" /> <span className="min-w-0 truncate">{label}</span>
-      <span className="ml-auto shrink-0 text-xs font-semibold text-primary">Paid plans</span>
+      <span className="ml-auto shrink-0 text-xs font-semibold text-primary">Subscription</span>
     </div>
   );
 }
@@ -71,22 +82,68 @@ function Tour() {
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState<"right" | "left">("right");
   const [purpose, setPurpose] = useState<PurposeId | null>(null);
-  const [home, setHome] = useState("TX");
-  const [extra, setExtra] = useState<string[]>(["OK"]);
+  const [formationState, setFormationState] = useState("");
   const [helpers, setHelpers] = useState<string>(HELPERS[1]);
   const [budget, setBudget] = useState<string>(BUDGETS[0]);
   const [name, setName] = useState<string | null>(null);
+  const [progressLoaded, setProgressLoaded] = useState(false);
+
+  useEffect(() => {
+    try {
+      const stored = window.sessionStorage.getItem(TOUR_PROGRESS_KEY);
+      if (stored) {
+        const progress = JSON.parse(stored) as Partial<TourProgress>;
+        if (typeof progress.step === "number" && Number.isInteger(progress.step)) {
+          setStep(Math.min(STEP_TITLES.length - 1, Math.max(0, progress.step)));
+        }
+        if (progress.dir === "right" || progress.dir === "left") setDir(progress.dir);
+        if (progress.purpose === null || PURPOSES.some((item) => item.id === progress.purpose)) setPurpose(progress.purpose);
+        if (typeof progress.formationState === "string" && (progress.formationState === "" || progress.formationState in STATES)) setFormationState(progress.formationState);
+        if (typeof progress.helpers === "string" && HELPERS.includes(progress.helpers as (typeof HELPERS)[number])) setHelpers(progress.helpers);
+        if (typeof progress.budget === "string" && BUDGETS.includes(progress.budget as (typeof BUDGETS)[number])) setBudget(progress.budget);
+        if (progress.name === null || typeof progress.name === "string") setName(progress.name);
+      }
+    } catch {
+      // Ignore unavailable storage or invalid saved progress and start a fresh tour.
+    }
+    setProgressLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!progressLoaded) return;
+    const progress: TourProgress = { step, dir, purpose, formationState, helpers, budget, name };
+    try {
+      window.sessionStorage.setItem(TOUR_PROGRESS_KEY, JSON.stringify(progress));
+    } catch {
+      // The tour still works when browser storage is unavailable.
+    }
+  }, [progressLoaded, step, dir, purpose, formationState, helpers, budget, name]);
 
   const p = purpose ?? "community";
-  const states = [home, ...extra.filter((s) => s !== home)];
-  const homeInfo = STATES[home]!;
-  const ideas = nameIdeas(p, homeInfo.name);
-  const mission = missionFor(p, states);
-  const typed = useTyping(mission, step === 3);
+  const formationInfo = formationState ? STATES[formationState] : null;
+  const formationName = formationInfo?.name ?? "your chosen state";
+  const ideas = nameIdeas(p);
+  const mission = missionFor(p);
+  const { examples: fundingExamples, purposeMatched } = fundingExamplesForPurpose(p);
+  const typed = useTyping(mission, step === 2);
   const orgName = name ?? ideas[0] ?? "Your organization";
 
-  const canNext = step === 0 ? purpose !== null : step === 3 ? name !== null : true;
+  const canNext = step === 0 ? purpose !== null : step === 2 ? Boolean(name?.trim()) : step === 3 ? Boolean(formationState) : true;
   const go = (d: number) => { setDir(d > 0 ? "right" : "left"); setStep((s) => Math.min(STEP_TITLES.length - 1, Math.max(0, s + d))); };
+  const startOver = () => {
+    setDir("left");
+    setStep(0);
+    setPurpose(null);
+    setFormationState("");
+    setHelpers(HELPERS[1]);
+    setBudget(BUDGETS[0]);
+    setName(null);
+    try {
+      window.sessionStorage.removeItem(TOUR_PROGRESS_KEY);
+    } catch {
+      // The tour still works when browser storage is unavailable.
+    }
+  };
 
   const cards: ReactNode[] = [
     <>
@@ -97,113 +154,120 @@ function Tour() {
       </div>
     </>,
     <>
-      <h2 className="text-3xl font-semibold">Where will you serve?</h2>
-      <p className="mt-2 text-muted-foreground">Your home state is where you'll be founded. Add others if you'll raise funds or serve people there.</p>
-      <label className="mt-6 block text-sm font-semibold" htmlFor="home">Home state</label>
-      <select id="home" value={home} onChange={(e) => setHome(e.target.value)} className="mt-2 w-full rounded-2xl border-2 border-border bg-card px-4 py-3 font-semibold">
-        {Object.entries(STATES).map(([k, v]) => <option key={k} value={k}>{v.name}</option>)}
-      </select>
-      <p className="mt-5 text-sm font-semibold">Other states (optional)</p>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {Object.entries(STATES).filter(([k]) => k !== home).map(([k, v]) => (
-          <Choice key={k} selected={extra.includes(k)} onClick={() => setExtra((e) => e.includes(k) ? e.filter((x) => x !== k) : [...e, k])}>{v.name}</Choice>
-        ))}
-      </div>
-      {states.length > 1 && (
-        <div className="mt-5"><Suggest from={["Where you'll serve"]}>You'll be founded in {homeInfo.name} and register as a charity in {states.slice(1).map((s) => STATES[s]?.name).join(", ")}. I'll track each state's rules and deadlines for you.</Suggest></div>
-      )}
-    </>,
-    <>
       <h2 className="text-3xl font-semibold">Tell us a little about your team</h2>
       <p className="mt-2 text-muted-foreground">Rough guesses are perfect. This helps size your plan.</p>
       <p className="mt-6 text-sm font-semibold">About how many people will help?</p>
       <div className="mt-2 grid gap-2 sm:grid-cols-2">{HELPERS.map((h) => <Choice key={h} selected={helpers === h} onClick={() => setHelpers(h)}>{h}</Choice>)}</div>
       <p className="mt-5 text-sm font-semibold">Expected yearly budget</p>
       <div className="mt-2 grid gap-2 sm:grid-cols-2">{BUDGETS.map((b) => <Choice key={b} selected={budget === b} onClick={() => setBudget(b)}>{b}</Choice>)}</div>
-      <div className="mt-5"><Suggest from={["Yearly budget"]}>At this size, your yearly IRS filing will likely be the <strong>{taxFormFor(budget)}</strong>. I'll prepare it each year from your records.</Suggest></div>
+      <div className="mt-5"><Suggest from={["Yearly budget"]}>This estimate helps shape a first-year budget and funding plan. The actual filing depends on the organization’s records and eligibility, not this estimate alone.</Suggest></div>
     </>,
     <>
       <h2 className="text-3xl font-semibold">Let's give it a name</h2>
-      <p className="mt-2 text-muted-foreground">Here are a few ideas. Pick one to continue — you can always write your own later.</p>
-      <div className="mt-6 grid gap-2">{ideas.map((n) => <Choice key={n} selected={name === n} onClick={() => setName(n)}>{n}</Choice>)}</div>
-      <div className="mt-5"><Suggest from={["Your purpose", "Where you'll serve"]}><span className={cn("font-display text-lg", !typed.done && "typing-caret")}>{typed.shown}</span></Suggest></div>
+      <label className="mt-6 block text-sm font-semibold" htmlFor="organization-name">Type an organization name</label>
+      <input id="organization-name" type="text" value={name ?? ""} onChange={(e) => setName(e.target.value)} placeholder="Your organization name" className="mt-2 w-full rounded-xl border border-input bg-background px-4 py-3 font-normal shadow-sm outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20" />
+      <p className="mt-5 text-sm font-semibold">Or choose a suggested name</p>
+      <div className="mt-2 grid gap-2">{ideas.map((n) => <Choice key={n} selected={name === n} onClick={() => setName(n)}>{n}</Choice>)}</div>
+      <div className="mt-5"><Suggest from={["Your purpose"]}><span className={cn("font-display text-lg", !typed.done && "typing-caret")}>{typed.shown}</span></Suggest></div>
     </>,
     <>
-      <h2 className="text-3xl font-semibold">Your formation plan for {homeInfo.name}</h2>
-      <p className="mt-2 text-muted-foreground">Here's everything needed to become official, with forms filled in for you.</p>
-      <ol className="mt-6 space-y-2">
-        {[
-          `${homeInfo.doc} — ${homeInfo.office}, about $${homeInfo.fee}`,
-          "Bylaws and first board meeting",
-          "Employer ID Number (EIN) from the IRS — free",
-          p === "community" ? "Federal tax-exempt status — houses of worship are generally exempt automatically, though many still apply" : "Federal tax-exempt status (Form 1023-EZ or 1023)",
-          ...states.slice(1).map((s) => `${STATES[s]?.name}: ${STATES[s]?.charity}`),
-        ].map((t, i) => (
-          <li key={t} className="flex gap-3 rounded-xl bg-muted p-3 text-sm"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">{i + 1}</span>{t}</li>
-        ))}
-      </ol>
-      <div className="mt-5 rounded-2xl border border-border p-4">
-        <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Preview: {homeInfo.doc}</p>
+      <h2 className="text-3xl font-semibold">Your formation plan</h2>
+      <p className="mt-2 text-muted-foreground">Choose where you’d like to form your organization. Then focus on the community you want to serve.</p>
+      <label className="mt-5 block text-sm font-semibold" htmlFor="formation-state">Where would you like to form?</label>
+      <select id="formation-state" value={formationState} onChange={(e) => setFormationState(e.target.value)} className="mt-2 w-full rounded-2xl border-2 border-border bg-card px-4 py-3 font-semibold">
+        <option value="" disabled>Choose a state…</option>
+        {Object.entries(STATES).map(([k, v]) => <option key={k} value={k}>{v.name}</option>)}
+      </select>
+      <div className="mt-6 rounded-2xl border border-border bg-card p-4">
+        {formationInfo ? <>
+          <p className="text-xs text-muted-foreground">Instructions for your filings that we prepare for you.</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            {formationInfo.formationDocuments.map((document) => <li key={document} className="rounded-lg bg-muted p-3">{document}</li>)}
+          </ul>
+          <div className="mt-3 rounded-lg bg-muted p-3 text-sm">Federal Registration &amp; Exemptions</div>
+        </> : <p className="text-sm text-muted-foreground">Choose a state to see its formation steps.</p>}
+      </div>
+      <div className="mt-4 rounded-2xl border border-border p-4">
         <div className="mt-3 grid gap-2 text-sm">
-          <div className="rounded-lg bg-user-soft p-2"><span className="text-muted-foreground">Name: </span><strong>{orgName}</strong> <span className="text-xs text-user">↳ your choice</span></div>
-          <div className="rounded-lg bg-assist-soft p-2"><span className="text-muted-foreground">Purpose: </span>{mission.slice(0, 70)}… <span className="text-xs text-assist">↳ drafted mission</span></div>
-          <div className="select-none rounded-lg bg-muted p-2 blur-[3px]">Registered agent, directors, dissolution clause…</div>
+          <div className="rounded-lg bg-user-soft p-2"><span className="text-muted-foreground">Organization name: </span><strong>{orgName}</strong></div>
+          <div className="rounded-lg bg-assist-soft p-2"><span className="text-muted-foreground">Purpose: </span>{mission}</div>
         </div>
-        <div className="mt-3"><Locked label="Complete and download every filled-in form" /></div>
       </div>
     </>,
     <>
-      <h2 className="text-3xl font-semibold">Running smoothly, all year</h2>
-      <p className="mt-2 text-muted-foreground">Once you're formed, Goodworks keeps an eye on the calendar so you don't have to.</p>
-      <div className="mt-6 space-y-2">
+      <h2 className="text-3xl font-semibold">Keeping the work on track</h2>
+      <p className="mt-2 text-muted-foreground">Keep important records and requirements in view as your organization grows.</p>
+      <p className="mt-5 text-xs font-bold uppercase tracking-wider text-muted-foreground">Ongoing tasks</p>
+      <div className="mt-3 space-y-2">
         {[
-          ["Jan", "Board meeting agenda drafted", true],
-          ["Mar", `${homeInfo.name} report — reminder set`, true],
-          ["May", `${taxFormFor(budget)} filled in from your records`, true],
-          ...states.slice(1).map((s) => ["Jun", `${STATES[s]?.name} charity renewal prepared`, true] as const),
-          ["Oct", "Year-end giving receipts for donors", false],
-          ["Dec", "Annual meeting minutes & officer updates", false],
-        ].map(([m, t, open]) => open ? (
-          <div key={String(t)} className="flex items-center gap-3 rounded-xl bg-muted p-3 text-sm"><span className="w-10 shrink-0 font-display font-semibold text-primary">{m}</span><span className="min-w-0 flex-1">{t}</span><Check className="size-4 shrink-0 text-user" /></div>
-        ) : <Locked key={String(t)} label={`${m} · ${t}`} />)}
+          "Keep notes of board decisions and meetings.",
+          `Stay up to date with the paperwork for your ${formationName} organization.`,
+          "Before raising money in a new place, check the rules that apply.",
+          "Get yearly paperwork ready from the organization’s records.",
+        ].map((task) => <div key={task} className="rounded-xl bg-muted p-3 text-sm">{task}</div>)}
       </div>
-      <div className="mt-5"><Suggest from={["Where you'll serve", "Yearly budget", "Your team"]}>With {helpers.toLowerCase()} helping, I'll suggest simple roles — a chair, a treasurer and a secretary — and remind each person of their part.</Suggest></div>
+      <div className="mt-5"><Suggest from={["Team size"]}>With {helpers.toLowerCase()} helping, you could begin by assigning clear board roles such as chair, treasurer, and secretary.</Suggest></div>
     </>,
     <>
-      <h2 className="text-3xl font-semibold">Funding that fits your mission</h2>
-      <p className="mt-2 text-muted-foreground">We search grants and foundations and suggest the best matches for {orgName}.</p>
-      <div className="mt-6 space-y-3">
-        {FUNDERS.slice(0, 2).map((f) => (
-          <div key={f.name} className="rounded-2xl border border-border p-4">
-            <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3"><strong className="min-w-0">{f.name}</strong><span className="rounded-full bg-dawn px-2.5 py-0.5 text-xs font-bold text-accent-foreground">{f.fit}% match</span></div>
-            <p className="mt-1 text-sm text-muted-foreground">{f.amount} · {f.why}</p>
-          </div>
-        ))}
-        {FUNDERS.slice(2).map((f) => <div key={f.name} className="select-none rounded-2xl border border-border p-4 blur-[4px]" aria-hidden><strong>{f.name}</strong><p className="text-sm">{f.amount}</p></div>)}
-        <Locked label="See all 37 matches and draft applications" />
+      <h2 className="text-3xl font-semibold">Ways to find support</h2>
+      <div className="mt-3 rounded-2xl border border-user/20 bg-user-soft p-4 text-foreground">Explore opportunities related to the kind of work you described. A full search can focus on where your work happens.</div>
+      {!purposeMatched && <p className="mt-3 text-sm text-muted-foreground">This opportunity may not fit your specific work. Check the funder’s requirements.</p>}
+      <div className="mt-4 space-y-3">
+        {fundingExamples.map((example) => {
+          const deadlinePassed = example.deadlineDate ? new Date(`${example.deadlineDate}T00:00:00`) < new Date(new Date().toDateString()) : false;
+          return (
+            <article key={example.title} className="rounded-2xl border border-border bg-card p-4">
+              <h3 className="font-semibold text-primary">{example.title}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{example.funder}</p>
+              <p className="mt-3 text-sm">{example.summary}</p>
+              <div className="relative mt-3 h-14 overflow-hidden">
+                <dl className="space-y-1 text-xs text-muted-foreground">
+                  <div><dt className="inline font-semibold">Who it may be for: </dt><dd className="inline">{example.eligibility}</dd></div>
+                  <div><dt className="inline font-semibold">Apply by: </dt><dd className="inline">{example.deadline ? deadlinePassed ? `The listed date (${example.deadline}) has passed. Check the funder’s site for a new opportunity.` : `${example.deadline} as listed. Confirm the current date with the funder.` : "No date is listed. Check the funder’s site."}</dd></div>
+                </dl>
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-card via-card/70 to-transparent backdrop-blur-[2px]" />
+              </div>
+            </article>
+          );
+        })}
       </div>
+      <div className="mt-4"><Locked label="Explore the full funding search and current listings" /></div>
     </>,
     <>
       <h2 className="text-3xl font-semibold">That's a glimpse of {orgName}'s journey</h2>
       <p className="mt-2 text-muted-foreground">In a few minutes, you've seen your plan take shape. Here's what Goodworks would handle for you:</p>
       <ul className="mt-6 grid gap-2 text-sm sm:grid-cols-2">
-        {[`Founding papers for ${homeInfo.name}`, `${states.length} state${states.length > 1 ? "s" : ""} tracked`, `${taxFormFor(budget)} each year`, "Board meetings & minutes", "Every deadline reminded", "Grant matches & drafts"].map((t) => (
+        {[`Formation documents for ${formationName}`, "Funding opportunities for your kind of work", "Budget used to shape a first-year plan", "Board records to keep organized", "Federal filing depends on actual records", "You review and submit government filings"].map((t) => (
           <li key={t} className="flex gap-2 rounded-xl bg-muted p-3"><Check className="size-4 shrink-0 text-primary" />{t}</li>
         ))}
       </ul>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
         <Link to="/pricing" className="flex-1 rounded-full bg-primary px-6 py-3 text-center font-semibold text-primary-foreground hover:bg-primary/90">Unlock the full journey</Link>
-        <button type="button" onClick={() => { setDir("left"); setStep(0); }} className="rounded-full border border-border px-6 py-3 font-semibold hover:bg-muted">Start over</button>
+        <button type="button" onClick={startOver} className="rounded-full border border-border px-6 py-3 font-semibold hover:bg-muted">Start over</button>
       </div>
     </>,
   ];
+
+  if (!progressLoaded) {
+    return (
+      <main className="relative min-h-screen overflow-hidden bg-sky pb-20 pt-28">
+        <Clouds />
+        <div className="relative mx-auto max-w-2xl px-5">
+          <div className="mb-5 text-sm font-semibold text-foreground/70">Tour · Resuming</div>
+          <section role="status" className="rounded-3xl bg-card p-6 text-muted-foreground shadow-card sm:p-8">
+            Loading…
+          </section>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-sky pb-20 pt-28">
       <Clouds />
       <div className="relative mx-auto max-w-2xl px-5">
         <div className="mb-5 flex items-center justify-between text-sm font-semibold text-foreground/70">
-          <span>Free tour · Step {step + 1} of {STEP_TITLES.length}</span>
+          <span>Tour · Step {step + 1} of {STEP_TITLES.length}</span>
           <span>{STEP_TITLES[step]}</span>
         </div>
         <div className="mb-6 flex gap-1.5">

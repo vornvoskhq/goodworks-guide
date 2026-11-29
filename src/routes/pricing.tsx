@@ -6,9 +6,9 @@ export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
       { title: "Pricing — Goodworks" },
-      { name: "description", content: "Start free with a guided tour, then choose a plan to form, manage and fund your nonprofit." },
+      { name: "description", content: "Plan the community work you want to grow, then choose the support that fits." },
       { property: "og:title", content: "Pricing — Goodworks" },
-      { property: "og:description", content: "Start free, then choose the plan that fits your organization." },
+      { property: "og:description", content: "Shape your idea into a plan for community work." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -17,8 +17,8 @@ export const Route = createFileRoute("/pricing")({
 });
 
 const FAQ = [
-  ["What can I do for free?", "Walk through the first steps, see sample suggestions for your name and mission, and preview your checklist and funding matches."],
-  ["Does it work in my state?", "Yes. Your plan adapts to the state you start in, and paid plans handle registrations when you serve people in more than one state."],
+  ["What can I plan?", "Shape your purpose, team, and starting budget; get name and mission suggestions; and explore recommendations for next steps and support."],
+  ["Where should I start?", "Start by shaping your idea into a plan for community work. Goodworks helps you explore next steps, prepare paperwork, and find support."],
   ["Will it file for me?", "It fills in the forms and explains each answer, then you review and submit. You always have the final say."],
   ["Can I cancel anytime?", "Yes. Your drafts and records stay yours to download."],
 ];
@@ -30,7 +30,7 @@ function PricingPage() {
         <Clouds />
         <div className="relative mx-auto max-w-3xl px-5 text-center">
           <h1 className="text-4xl font-semibold sm:text-5xl">Simple plans for good work</h1>
-          <p className="mt-4 text-lg text-foreground/75">Start with the free tour. Upgrade when you're ready to take the next step.</p>
+          <p className="mt-4 text-lg text-foreground/75">Start planning your idea. Choose a subscription when you're ready for more support.</p>
         </div>
       </section>
       <section className="mx-auto max-w-6xl px-5 pb-20">

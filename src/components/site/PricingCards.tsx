@@ -23,7 +23,7 @@ export function PricingCards() {
           <h3 className="text-2xl font-semibold">{p.name}</h3>
           <p className="mt-1 text-sm text-muted-foreground">{p.blurb}</p>
           <p className="mt-5 font-display text-4xl font-semibold">
-            {p.price === 0 ? "Free" : `$${p.price}`}
+            {p.price === 0 ? "$0" : `$${p.price}`}
             {p.price > 0 && <span className="text-base font-normal text-muted-foreground"> / month</span>}
           </p>
           <ul className="mt-6 flex-1 space-y-3 text-sm">
@@ -39,7 +39,7 @@ export function PricingCards() {
               to="/tour"
               className="mt-7 rounded-full border border-primary px-5 py-3 text-center font-semibold text-primary hover:bg-secondary"
             >
-              Start the free tour
+              Start planning
             </Link>
           ) : (
             <button
