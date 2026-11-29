@@ -53,7 +53,7 @@ function Index() {
               Start planning <ArrowRight className="size-4" />
             </Link>
             <Link to="/pricing" className="rounded-full bg-card/80 px-7 py-4 font-semibold text-foreground backdrop-blur hover:bg-card">
-              See plans
+              See subscriptions
             </Link>
           </div>
         </div>
@@ -139,7 +139,7 @@ function Index() {
       <section className="mx-auto max-w-6xl px-5 pb-24">
         <h2 className="text-center text-4xl font-semibold">Shape your idea into a plan</h2>
         <p className="mx-auto mt-4 max-w-xl text-center text-lg text-muted-foreground">
-          See what Goodworks does before you decide. Choose a plan when you're ready for the full journey.
+          See what Goodworks does before you decide. Choose a subscription when you're ready for the full journey.
         </p>
         <div className="mt-12">
           <PricingCards />
@@ -150,9 +150,6 @@ function Index() {
         <Clouds />
         <div className="relative mx-auto max-w-2xl px-5 text-center">
           <h2 className="text-4xl font-semibold">Your calling deserves a steady foundation.</h2>
-          <Link to="/tour" className="mt-8 inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 font-semibold text-primary-foreground shadow-soft hover:bg-primary/90">
-            Start planning <ArrowRight className="size-4" />
-          </Link>
         </div>
       </section>
     </main>

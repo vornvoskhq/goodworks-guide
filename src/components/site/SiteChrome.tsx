@@ -22,7 +22,7 @@ export function SiteHeader() {
             Take the tour
           </Link>
           <Link to="/pricing" className="rounded-full px-3 py-2 text-foreground/80 hover:text-foreground">
-            Pricing
+            Subscription
           </Link>
           <Link
             to="/login"
@@ -42,14 +42,10 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-6 px-5 py-10 text-sm text-muted-foreground sm:grid-cols-[1fr_auto]">
         <div>
           <Logo />
-          <p className="mt-3 max-w-md">
-            Helping caring people turn a calling to serve into a well-run organization. {BRAND} prepares
-            drafts for your review; it is not a law firm and does not give legal or tax advice.
-          </p>
         </div>
         <div className="flex gap-6 font-semibold">
           <Link to="/tour" className="hover:text-foreground">Tour</Link>
-          <Link to="/pricing" className="hover:text-foreground">Pricing</Link>
+          <Link to="/pricing" className="hover:text-foreground">Subscription</Link>
         </div>
       </div>
     </footer>

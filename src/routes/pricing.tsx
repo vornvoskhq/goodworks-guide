@@ -5,9 +5,9 @@ import { Clouds } from "@/components/site/SiteChrome";
 export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
-      { title: "Pricing — Goodworks" },
+      { title: "Subscriptions — Goodworks" },
       { name: "description", content: "Plan the community work you want to grow, then choose the support that fits." },
-      { property: "og:title", content: "Pricing — Goodworks" },
+      { property: "og:title", content: "Subscriptions — Goodworks" },
       { property: "og:description", content: "Shape your idea into a plan for community work." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -29,7 +29,7 @@ function PricingPage() {
       <section className="relative overflow-hidden bg-sky pb-16 pt-32">
         <Clouds />
         <div className="relative mx-auto max-w-3xl px-5 text-center">
-          <h1 className="text-4xl font-semibold sm:text-5xl">Simple plans for good work</h1>
+          <h1 className="text-4xl font-semibold sm:text-5xl">Subscriptions for good work</h1>
           <p className="mt-4 text-lg text-foreground/75">Start planning your idea. Choose a subscription when you're ready for more support.</p>
         </div>
       </section>
