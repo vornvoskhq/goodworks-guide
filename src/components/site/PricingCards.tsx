@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
-import { toast } from "sonner";
 import { PLANS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -42,16 +41,16 @@ export function PricingCards() {
               Start planning
             </Link>
           ) : (
-            <button
-              type="button"
-              onClick={() => toast("Subscriptions open soon", { description: "Thanks for your interest — we'll be ready shortly." })}
+            <Link
+              to="/checkout"
+              search={{ plan: p.id as "grow" | "flourish" }}
               className={cn(
-                "mt-7 rounded-full px-5 py-3 font-semibold",
+                "mt-7 block rounded-full px-5 py-3 text-center font-semibold",
                 p.highlight ? "bg-primary text-primary-foreground hover:bg-primary/90" : "bg-secondary text-secondary-foreground hover:bg-secondary/70",
               )}
             >
               Choose {p.name}
-            </button>
+            </Link>
           )}
         </div>
       ))}
