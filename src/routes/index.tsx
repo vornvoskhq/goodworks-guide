@@ -56,7 +56,6 @@ function Index() {
               See plans
             </Link>
           </div>
-          <p className="mt-4 text-sm text-foreground/60">No account needed · takes about 3 minutes</p>
         </div>
 
         <div className="relative mx-auto mt-16 max-w-3xl px-5">

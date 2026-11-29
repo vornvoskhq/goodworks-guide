@@ -25,10 +25,10 @@ export function SiteHeader() {
             Pricing
           </Link>
           <Link
-            to="/tour"
+            to="/login"
             className="rounded-full bg-primary px-4 py-2 text-primary-foreground shadow-soft hover:bg-primary/90"
           >
-            Take the tour
+            Log in / Register
           </Link>
         </nav>
       </div>
