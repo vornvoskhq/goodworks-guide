@@ -25,7 +25,6 @@ function LoginPage() {
       setMessage("Those passwords don’t match. Please check them and try again.");
       return;
     }
-    setMessage("Account access isn’t connected on this preview yet. Your information hasn’t been sent or saved.");
   }
 
   function changeMode(nextMode: AccountMode) {
@@ -119,9 +118,6 @@ function LoginPage() {
             >
               {mode === "login" ? "Log in" : "Create account"}
             </button>
-            <p className="text-center text-xs leading-relaxed text-muted-foreground">
-              Account access is not connected on this preview. Form entries are not sent or saved.
-            </p>
             {message && <p role="status" className="rounded-xl bg-assist-soft px-4 py-3 text-sm text-foreground">{message}</p>}
           </form>
         </section>
