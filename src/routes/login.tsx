@@ -86,9 +86,9 @@ function LoginPage() {
             {completion?.mode === "register"
               ? "Check your email"
               : completion?.mode === "login"
-                ? "Welcome back"
+                ? "You’re signed in"
                 : mode === "login"
-                  ? "Welcome back"
+                  ? "Log in"
                   : "Create your account"}
           </h1>
           {!completion && <p className="mt-3 text-muted-foreground">
