@@ -35,20 +35,20 @@ const STEPS = [
 function Index() {
   return (
     <main>
-      <section className="relative overflow-hidden bg-sky pb-28 pt-36 sm:pt-44">
+      <section className="relative overflow-hidden bg-sky pb-10 pt-24">
         <Clouds />
         <div className="relative mx-auto max-w-4xl px-5 text-center">
           <p className="mx-auto inline-flex items-center gap-2 rounded-full bg-card/70 px-4 py-1.5 text-sm font-semibold text-primary backdrop-blur">
             <Sparkles className="size-4" /> For people ready to help their community
           </p>
-          <h1 className="mt-6 text-5xl font-semibold leading-[1.05] tracking-tight sm:text-7xl">
+          <h1 className="mt-4 text-5xl font-semibold leading-[1.05] tracking-tight sm:text-7xl">
             Do more good,<br />with less paperwork.
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-foreground/75 sm:text-xl">
+          <p className="mx-auto mt-4 max-w-2xl text-lg text-foreground/75 sm:text-xl">
             Goodworks walks beside you as you turn an idea into organized community work — helping you plan,
             prepare paperwork and look for support, so you can focus on the people you want to help.
           </p>
-          <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link to="/tour" className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-4 font-semibold text-primary-foreground shadow-soft hover:bg-primary/90">
               Start planning <ArrowRight className="size-4" />
             </Link>
@@ -58,8 +58,8 @@ function Index() {
           </div>
         </div>
 
-        <div className="relative mx-auto mt-16 max-w-3xl px-5">
-          <div className="rounded-3xl border border-border bg-card/90 p-6 text-left shadow-card backdrop-blur">
+        <div className="relative mx-auto mt-8 max-w-3xl px-5">
+          <div className="rounded-3xl border border-border bg-card/90 p-4 text-left shadow-card backdrop-blur sm:p-5">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-assist">
               <Sparkles className="size-4" /> A little help getting started
             </div>
